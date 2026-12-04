@@ -10,7 +10,7 @@ repository = "https://github.com/hieudoanm/tablebase"
 crate-type = ["cdylib"]
 
 [dependencies]
-csv = "1.4"
+csv = "=1.4.0"
 zed_extension_api = "=0.7.0"
 
 [profile.release]
