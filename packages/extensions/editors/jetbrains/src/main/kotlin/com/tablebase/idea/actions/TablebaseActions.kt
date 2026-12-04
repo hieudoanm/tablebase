@@ -1,0 +1,253 @@
+package com.tablebase.idea.actions
+
+import com.intellij.notification.NotificationGroupManager
+import com.intellij.notification.NotificationType
+import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
+import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.fileChooser.FileChooser
+import com.intellij.openapi.fileChooser.FileChooserDescriptor
+import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.Messages
+import com.intellij.openapi.vfs.VirtualFile
+import com.tablebase.idea.TablebaseCli
+import com.tablebase.idea.TablebaseSettings
+import java.io.File
+
+private fun notify(
+    project: Project,
+    message: String,
+    type: NotificationType = NotificationType.INFORMATION,
+) {
+    ApplicationManager.getApplication().invokeLater {
+        NotificationGroupManager.getInstance().getNotificationGroup("tablebase")
+            ?.createNotification(message, type)
+            ?.notify(project)
+    }
+}
+
+private fun notifyError(project: Project, message: String) =
+    notify(project, message, NotificationType.ERROR)
+
+private fun notifyInfo(project: Project, message: String) =
+    notify(project, message, NotificationType.INFORMATION)
+
+/** The file selected in the project tree / editor, if any. */
+private fun selectedFile(e: AnActionEvent): VirtualFile? =
+    e.getData(CommonDataKeys.VIRTUAL_FILE)
+
+/** Runs a `tablebase` CLI command off the EDT and reports the outcome. The
+ * result text is surfaced via [onOutput] (or a balloon notification). */
+private fun runCli(
+    project: Project,
+    args: List<String>,
+    onOutput: ((String) -> Unit)? = null,
+) {
+    val cmd = listOf(TablebaseSettings.cliPath) + args
+    ApplicationManager.getApplication().executeOnPooledThread {
+        try {
+            val pb = ProcessBuilder(cmd).redirectErrorStream(true)
+            pb.directory(File(project.basePath ?: "."))
+            val proc = pb.start()
+            val output = proc.inputStream.bufferedReader().readText()
+            val code = proc.waitFor()
+            ApplicationManager.getApplication().invokeLater {
+                if (code == 0) {
+                    if (onOutput != null) onOutput(output)
+                    else notifyInfo(project, "tablebase ${args.first()} succeeded")
+                } else {
+                    notifyError(
+                        project,
+                        "tablebase ${args.joinToString(" ")} failed (exit $code):\n${output.take(500)}",
+                    )
+                }
+            }
+        } catch (ex: Exception) {
+            ApplicationManager.getApplication().invokeLater {
+                notifyError(
+                    project,
+                    "Failed to run tablebase: ${ex.message} — install it or set the CLI path in Settings → Tools → tablebase",
+                )
+            }
+        }
+    }
+}
+
+private fun requireCsv(e: AnActionEvent, project: Project): String? {
+    val file = selectedFile(e)
+    if (file == null || !TablebaseCli.isCsvFile(file.path)) {
+        notifyError(project, "Select a .csv or .tsv file first")
+        return null
+    }
+    return file.path
+}
+
+private fun requireSqlite(e: AnActionEvent, project: Project): String? {
+    val file = selectedFile(e)
+    if (file == null || !TablebaseCli.isSqliteFile(file.path)) {
+        notifyError(project, "Select a .db/.sqlite file first")
+        return null
+    }
+    return file.path
+}
+
+/** `tablebase csv inspect <file>` — shape report in a balloon. */
+class InspectCsvAction : AnAction(
+    "Inspect CSV",
+    "Show delimiter, rows, columns and header for the selected CSV/TSV",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        runCli(project, TablebaseCli.inspectArgs(path)) { output ->
+            notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** `tablebase csv stats <file>` — per-column statistics. */
+class CsvStatsAction : AnAction(
+    "CSV Column Stats",
+    "Per-column fill/numeric/min/max stats for the selected CSV/TSV",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        runCli(project, TablebaseCli.statsArgs(path)) { output ->
+            notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** `tablebase csv to-sqlite <file> <db>` — import the selected CSV into a
+ * database chosen via the file chooser. */
+class CsvToSqliteAction : AnAction(
+    "Import CSV into SQLite",
+    "Import the selected CSV/TSV into a SQLite database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireCsv(e, project) ?: return
+        val descriptor = FileChooserDescriptor(false, false, true, false, false, false)
+            .withTitle("Choose target SQLite database")
+        val db = FileChooser.chooseFile(descriptor, project, null) ?: return
+        runCli(project, TablebaseCli.toSqliteArgs(path, db.path)) { output ->
+            notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "import finished")
+        }
+    }
+}
+
+/** `tablebase sqlite tables <db>` on the selected database file. */
+class SqliteTablesAction : AnAction(
+    "List SQLite Tables",
+    "List tables and row counts in the selected database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        runCli(project, TablebaseCli.tablesArgs(path)) { output ->
+            notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** `tablebase sqlite schema <db> [table]` on the selected database file. */
+class SqliteSchemaAction : AnAction(
+    "Show SQLite Schema",
+    "Show CREATE TABLE statements for the selected database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        val table = Messages.showInputDialog(
+            project,
+            "Table name (empty for all tables):",
+            "SQLite Schema",
+            null,
+        )?.trim()?.ifEmpty { null }
+        runCli(project, TablebaseCli.schemaArgs(path, table)) { output ->
+            notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** `tablebase sqlite query <db> <sql>` — prompts for SQL, prints JSON rows. */
+class SqliteQueryAction : AnAction(
+    "Query SQLite Database",
+    "Run a SQL query against the selected database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        val sql = Messages.showInputDialog(
+            project,
+            "SQL query:",
+            "SQLite Query",
+            null,
+        )?.trim()
+        if (sql.isNullOrEmpty()) return
+        runCli(project, TablebaseCli.queryArgs(path, sql)) { output ->
+            notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** `tablebase sqlite export <db> <source> <out>` — table or query → CSV. */
+class SqliteExportAction : AnAction(
+    "Export SQLite to CSV",
+    "Export a table or query result from the selected database to CSV",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        val source = Messages.showInputDialog(
+            project,
+            "Table name or SELECT query:",
+            "Export SQLite to CSV",
+            null,
+        )?.trim()
+        if (source.isNullOrEmpty()) return
+        val descriptor = FileChooserDescriptor(false, true, false, false, false, false)
+            .withTitle("Choose CSV output")
+        val out = FileChooser.chooseFile(descriptor, project, null) ?: return
+        runCli(project, TablebaseCli.exportArgs(path, source, out.path)) { output ->
+            notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "export finished")
+        }
+    }
+}

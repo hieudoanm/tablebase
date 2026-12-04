@@ -1,0 +1,108 @@
+use std::io::Write;
+use std::path::PathBuf;
+
+use tablebase_core::csv as core_csv;
+use tablebase_core::sqlite::SqliteDb;
+
+fn write_tmp(name: &str, contents: &str) -> PathBuf {
+    let dir = std::env::temp_dir().join(format!("tablebase-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join(name);
+    let mut f = std::fs::File::create(&path).unwrap();
+    f.write_all(contents.as_bytes()).unwrap();
+    path
+}
+
+#[test]
+fn sniff_detects_comma_tab_semicolon_pipe() {
+    for (name, delim, text) in [
+        ("a.csv", b',', "a,b\n1,2\n"),
+        ("a.tsv", b'\t', "a\tb\n1\t2\n"),
+        ("a.ssv", b';', "a;b\n1;2\n"),
+        ("a.psv", b'|', "a|b\n1|2\n"),
+    ] {
+        let path = write_tmp(name, text);
+        assert_eq!(core_csv::sniff_delimiter(&path).unwrap(), delim, "{name}");
+    }
+}
+
+#[test]
+fn inspect_reports_shape_and_header() {
+    let path = write_tmp("data.csv", "name,age\nAlice,30\nBob,25\n");
+    let info = core_csv::inspect(&path, None).unwrap();
+    assert_eq!(info.rows, 2);
+    assert_eq!(info.columns, 2);
+    assert!(info.has_header);
+    assert_eq!(info.headers, vec!["name", "age"]);
+    assert_eq!(info.delimiter, ',');
+}
+
+#[test]
+fn inspect_without_header_generates_col_names() {
+    let path = write_tmp("nums.csv", "1,2\n3,4\n");
+    let info = core_csv::inspect(&path, None).unwrap();
+    assert!(!info.has_header);
+    assert_eq!(info.rows, 2);
+    assert_eq!(info.headers, vec!["col1", "col2"]);
+}
+
+#[test]
+fn stats_counts_numeric_columns() {
+    let path = write_tmp("stats.csv", "name,score\na,1.5\nb,2.5\nc,\n");
+    let stats = core_csv::stats(&path, None).unwrap();
+    assert_eq!(stats.len(), 2);
+    assert_eq!(stats[1].name, "score");
+    assert_eq!(stats[1].numeric, 2);
+    assert_eq!(stats[1].non_empty, 2);
+    assert_eq!(stats[1].min, Some(1.5));
+    assert_eq!(stats[1].max, Some(2.5));
+    assert_eq!(stats[1].distinct, 2);
+}
+
+#[test]
+fn sqlite_roundtrip_import_export() {
+    let csv_path = write_tmp("rt.csv", "id,name\n1,alice\n2,bob\n");
+    let db_path = std::env::temp_dir()
+        .join(format!("tablebase-test-{}", std::process::id()))
+        .join("rt.db");
+    let _ = std::fs::remove_file(&db_path);
+
+    let conn = SqliteDb::open(&db_path, true).unwrap();
+    let info = core_csv::inspect(&csv_path, None).unwrap();
+    let records = core_csv::read_records(&csv_path, None).unwrap();
+    conn.create_table_from_headers("t", &info.headers).unwrap();
+    for rec in &records[1..] {
+        conn.insert_record("t", rec).unwrap();
+    }
+
+    let tables = conn.tables().unwrap();
+    assert_eq!(tables.len(), 1);
+    assert_eq!(tables[0].name, "t");
+    assert_eq!(tables[0].rows, 2);
+
+    let rows = conn
+        .query_json("SELECT name FROM t WHERE id = '2'")
+        .unwrap();
+    assert_eq!(rows[0]["name"], "bob");
+
+    let schema = conn
+        .query_json("SELECT sql FROM sqlite_master WHERE name='t'")
+        .unwrap();
+    assert!(schema[0]["sql"].as_str().unwrap().contains("CREATE TABLE"));
+}
+
+#[test]
+fn quote_ident_escapes() {
+    assert_eq!(
+        tablebase_core::sqlite::quote_ident("plain_name").unwrap(),
+        "plain_name"
+    );
+    assert_eq!(
+        tablebase_core::sqlite::quote_ident("weird name").unwrap(),
+        "\"weird name\""
+    );
+    assert_eq!(
+        tablebase_core::sqlite::quote_ident("a\"b").unwrap(),
+        "\"a\"\"b\""
+    );
+}

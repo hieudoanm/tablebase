@@ -1,0 +1,40 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import Downloads, { metadata } from '../page';
+
+const html = renderToStaticMarkup(<Downloads />);
+const RELEASES =
+  'https://github.com/hieudoanm/tablebase/releases/latest/download';
+
+describe('downloads page', () => {
+  it('exports downloads metadata', () => {
+    expect(metadata.title).toBe('Downloads');
+    expect(metadata.description).toBeTruthy();
+  });
+
+  it('renders the intro with a link to the latest release', () => {
+    expect(html).toContain(
+      'https://github.com/hieudoanm/tablebase/releases/latest'
+    );
+    expect(html).toContain('latest release');
+  });
+
+  it('renders the CLI section', () => {
+    expect(html).toContain('CLI</h2>');
+  });
+
+  it('links every CLI release asset', () => {
+    expect(html).toContain(`${RELEASES}/cli-tablebase-aarch64-apple-darwin`);
+    expect(html).toContain(`${RELEASES}/cli-tablebase-x86_64-apple-darwin`);
+    expect(html).toContain(
+      `${RELEASES}/cli-tablebase-x86_64-pc-windows-msvc.exe`
+    );
+    expect(html).toContain(
+      `${RELEASES}/cli-tablebase-x86_64-unknown-linux-gnu`
+    );
+  });
+
+  it('renders the install-from-source command', () => {
+    expect(html).toContain('scripts/install.sh');
+  });
+});

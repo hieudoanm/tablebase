@@ -1,0 +1,139 @@
+@import 'tailwindcss';
+@import 'highlight.js/styles/github-dark.min.css';
+@plugin '@tailwindcss/typography';
+
+@plugin 'daisyui' {
+  themes:
+    tablebase-dark --default,
+    tablebase-light;
+}
+
+@plugin 'daisyui/theme' {
+  name: 'tablebase-light';
+  default: false;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-100: oklch(97.3% 0.003 264.5);
+  --color-base-200: oklch(95.2% 0.006 264.5);
+  --color-base-300: oklch(92.7% 0.009 258.3);
+  --color-base-content: oklch(26% 0.016 264.2);
+  --color-primary: oklch(51.7% 0.133 253.9);
+  --color-primary-content: oklch(100% 0 0);
+  --color-secondary: oklch(51.5% 0.154 295.1);
+  --color-secondary-content: oklch(100% 0 0);
+  --color-accent: oklch(51.9% 0.104 157.1);
+  --color-accent-content: oklch(100% 0 0);
+  --color-neutral: oklch(26% 0.016 264.2);
+  --color-neutral-content: oklch(97.3% 0.003 264.5);
+  --color-info: oklch(51.7% 0.133 253.9);
+  --color-info-content: oklch(100% 0 0);
+  --color-success: oklch(51.9% 0.104 157.1);
+  --color-success-content: oklch(100% 0 0);
+  --color-warning: oklch(54.2% 0.105 86.3);
+  --color-warning-content: oklch(100% 0 0);
+  --color-error: oklch(55.2% 0.17 18.9);
+  --color-error-content: oklch(100% 0 0);
+  /* Extended Palette */
+  --color-red: oklch(55.2% 0.17 18.9);
+  --color-orange: oklch(53.9% 0.137 45);
+  --color-yellow: oklch(54.2% 0.105 86.3);
+  --color-green: oklch(51.9% 0.104 157.1);
+  --color-blue: oklch(51.7% 0.133 253.9);
+  --color-purple: oklch(51.5% 0.154 295.1);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* ---------- docs prose (Tailwind Typography, literal theme values) ---------- */
+
+.prose {
+  --tw-prose-body: var(--color-base-content);
+  --tw-prose-headings: var(--color-base-content);
+  --tw-prose-lead: #505967;
+  --tw-prose-links: var(--color-primary);
+  --tw-prose-bold: var(--color-base-content);
+  --tw-prose-counters: #778190;
+  --tw-prose-bullets: var(--color-base-300);
+  --tw-prose-hr: var(--color-base-300);
+  --tw-prose-quotes: #505967;
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-captions: #778190;
+  --tw-prose-code: var(--color-base-content);
+  --tw-prose-pre-code: #E6E8ED;
+  --tw-prose-pre-bg: #20232B;
+  --tw-prose-th-borders: var(--color-base-300);
+  --tw-prose-td-borders: var(--color-base-300);
+}
+
+@plugin 'daisyui/theme' {
+  name: 'tablebase-dark';
+  default: true;
+  prefersdark: true;
+  color-scheme: 'dark';
+  --color-base-100: oklch(21.8% 0.012 270.8);
+  --color-base-200: oklch(25.7% 0.016 269.1);
+  --color-base-300: oklch(29.7% 0.019 268);
+  --color-base-content: oklch(93.1% 0.007 268.5);
+  --color-primary: oklch(72.5% 0.128 256.3);
+  --color-primary-content: oklch(21.8% 0.012 270.8);
+  --color-secondary: oklch(72.1% 0.144 295);
+  --color-secondary-content: oklch(21.8% 0.012 270.8);
+  --color-accent: oklch(77% 0.107 158.1);
+  --color-accent-content: oklch(21.8% 0.012 270.8);
+  --color-neutral: oklch(29.7% 0.019 268);
+  --color-neutral-content: oklch(93.1% 0.007 268.5);
+  --color-info: oklch(72.5% 0.128 256.3);
+  --color-info-content: oklch(21.8% 0.012 270.8);
+  --color-success: oklch(77% 0.107 158.1);
+  --color-success-content: oklch(21.8% 0.012 270.8);
+  --color-warning: oklch(83.9% 0.118 88.2);
+  --color-warning-content: oklch(21.8% 0.012 270.8);
+  --color-error: oklch(69.2% 0.164 17.8);
+  --color-error-content: oklch(21.8% 0.012 270.8);
+  /* Extended Palette */
+  --color-red: oklch(69.2% 0.164 17.8);
+  --color-orange: oklch(76.6% 0.129 51.9);
+  --color-yellow: oklch(83.9% 0.118 88.2);
+  --color-green: oklch(77% 0.107 158.1);
+  --color-blue: oklch(72.5% 0.128 256.3);
+  --color-purple: oklch(72.1% 0.144 295);
+  --radius-selector: 0.5rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* theme toggle icons: moon shows in light mode, sun in dark mode */
+[data-theme='tablebase-dark'] .theme-icon-moon,
+[data-theme='tablebase-light'] .theme-icon-sun {
+  display: none;
+}
+
+[data-theme='tablebase-dark'] .prose {
+  --tw-prose-lead: #B0B5C0;
+  --tw-prose-counters: #7D8492;
+  --tw-prose-quotes: #B0B5C0;
+  --tw-prose-captions: #7D8492;
+}
+
+/* ---------- outline buttons: soften so they don't overpower ---------- */
+
+.btn-outline {
+  border-color: color-mix(in oklab, currentColor 30%, transparent);
+  color: color-mix(in oklab, currentColor 80%, transparent);
+}
+
+.btn-outline:hover {
+  border-color: color-mix(in oklab, currentColor 50%, transparent);
+  background-color: color-mix(in oklab, currentColor 8%, transparent);
+}

@@ -1,0 +1,25 @@
+# tablebase-vscode — Agent Guide
+
+VS Code extension (TypeScript, esbuild CJS bundle, no wasm).
+
+## Layout
+
+- `src/csv.ts` — quote-aware line splitting + delimiter sniffing (mirrors
+  `tablebase-core`'s heuristic)
+- `src/rainbow.ts` — per-column `ThemeColor('tablebase.rainbow.N')`
+  decorations; colors are contributed in `package.json`, never hardcode hex
+- `src/inspect.ts` — document shape report + status-bar text
+- `src/cli.ts` — `child_process` bridge to the `tablebase` binary
+- `src/extension.ts` — activation wiring only
+
+## Conventions
+
+- `package.json` `name` stays unscoped (`tablebase-vscode`) — vsce rejects
+  `@scope/*`.
+- `@types/vscode` must not exceed `engines.vscode`.
+- Rainbow decorations are capped (5000 lines) and debounced (250 ms) — keep
+  it that way for large files.
+
+## Validation
+
+`pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm package`.

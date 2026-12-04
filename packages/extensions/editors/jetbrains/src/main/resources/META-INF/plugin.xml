@@ -1,0 +1,51 @@
+<idea-plugin>
+    <id>io.github.hieudoanm.tablebase.idea</id>
+    <name>tablebase — CSV &amp; SQLite Toolkit</name>
+    <vendor>hieudoanm</vendor>
+    <description><![CDATA[
+        Inspect, query and convert CSV/TSV files and SQLite databases with
+        the `tablebase` CLI.
+
+        Provides actions to run `tablebase csv inspect|stats|to-sqlite` and
+        `tablebase sqlite tables|schema|query|export` against the selected
+        file — the CLI path is configurable in Settings → Tools → tablebase.
+
+        Requires the `tablebase` CLI on PATH (configurable in Settings).
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <notificationGroup
+            id="tablebase"
+            displayType="BALLOON"/>
+        <applicationService
+            serviceImplementation="com.tablebase.idea.TablebaseSettings"/>
+        <applicationConfigurable
+            parentId="tools"
+            instance="com.tablebase.idea.TablebaseSettingsConfigurable"
+            id="com.tablebase.idea.settings"
+            displayName="tablebase"/>
+    </extensions>
+
+    <actions>
+        <group id="tablebase" text="tablebase" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="tablebase.InspectCsv" class="com.tablebase.idea.actions.InspectCsvAction"
+                    text="Inspect CSV" description="Show CSV/TSV shape: delimiter, rows, columns, header"/>
+            <action id="tablebase.CsvStats" class="com.tablebase.idea.actions.CsvStatsAction"
+                    text="CSV Column Stats" description="Per-column statistics for the selected CSV/TSV"/>
+            <action id="tablebase.CsvToSqlite" class="com.tablebase.idea.actions.CsvToSqliteAction"
+                    text="Import CSV into SQLite" description="Import the selected CSV/TSV into a SQLite database"/>
+            <separator/>
+            <action id="tablebase.SqliteTables" class="com.tablebase.idea.actions.SqliteTablesAction"
+                    text="List SQLite Tables" description="List tables and row counts in the selected database"/>
+            <action id="tablebase.SqliteSchema" class="com.tablebase.idea.actions.SqliteSchemaAction"
+                    text="Show SQLite Schema" description="Show CREATE TABLE statements for the selected database"/>
+            <action id="tablebase.SqliteQuery" class="com.tablebase.idea.actions.SqliteQueryAction"
+                    text="Query SQLite Database" description="Run a SQL query against the selected database"/>
+            <action id="tablebase.SqliteExport" class="com.tablebase.idea.actions.SqliteExportAction"
+                    text="Export SQLite to CSV" description="Export a table or query result to CSV"/>
+        </group>
+    </actions>
+</idea-plugin>

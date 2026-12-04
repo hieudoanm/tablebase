@@ -1,0 +1,36 @@
+# Rust
+target/
+Cargo.lock.bak
+
+# Node / pnpm
+node_modules/
+dist/
+.turbo/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# VS Code extension
+packages/extensions/editors/vscode/build/
+*.vsix
+
+# Zed extension
+packages/extensions/editors/zed/download/
+packages/extensions/editors/zed/target/
+
+# JetBrains plugin
+packages/extensions/editors/jetbrains/build/
+packages/extensions/editors/jetbrains/.gradle/
+
+# Python (if any)
+__pycache__/
+.venv/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

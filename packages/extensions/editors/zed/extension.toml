@@ -1,0 +1,20 @@
+id = "tablebase"
+name = "tablebase"
+description = "CSV/TSV tools for the tablebase toolkit: inspect, stats and head"
+version = "0.0.1"
+schema_version = 1
+authors = ["Hieu Doan <hieu.doan.professional@gmail.com>"]
+repository = "https://github.com/hieudoanm/tablebase"
+license = "MIT"
+
+[slash_commands.tablebase-inspect]
+description = "Inspect a CSV/TSV file: /tablebase-inspect <file.csv>"
+requires_argument = true
+
+[slash_commands.tablebase-head]
+description = "Print the first rows of a CSV/TSV file: /tablebase-head <file.csv> [n]"
+requires_argument = true
+
+[slash_commands.tablebase-stats]
+description = "Per-column stats for a CSV/TSV file: /tablebase-stats <file.csv>"
+requires_argument = true

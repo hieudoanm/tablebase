@@ -1,0 +1,18 @@
+[package]
+name = "tablebase-zed"
+version = "0.1.0"
+edition = "2021"
+description = "Zed extension: CSV/TSV inspect, head and stats"
+license = "MIT"
+repository = "https://github.com/hieudoanm/tablebase"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+csv = "1.4"
+zed_extension_api = "=0.7.0"
+
+[profile.release]
+opt-level = "z"
+lto = true

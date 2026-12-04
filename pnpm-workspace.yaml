@@ -1,0 +1,9 @@
+packages:
+  - 'packages/**'
+
+minimumReleaseAge: 0
+
+allowBuilds:
+  '@parcel/watcher': false
+  sharp: false
+  unrs-resolver: false
