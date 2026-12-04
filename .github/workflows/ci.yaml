@@ -198,7 +198,7 @@ jobs:
           merge-multiple: true
 
       - name: Create rolling release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@v3.0.5
         with:
           tag_name: latest
           name: latest
@@ -238,7 +238,7 @@ jobs:
         run: pnpm --filter @tablebase/landing build
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
           path: packages/landing/out
 
@@ -256,4 +256,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v5.0.1
