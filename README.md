@@ -53,6 +53,11 @@ tablebase sqlite query <db> <sql> [--limit N]
 tablebase sqlite exec <db> <sql>
 tablebase sqlite import <db> <file.csv> [--table t] [--append]
 tablebase sqlite export <db> <table|SELECT …> <out.csv>   # '-' = stdout
+tablebase sqlite rows <db> <table> [--limit N]            # JSON rows
+tablebase sqlite update <db> <table> --rowid N --set col=value
+tablebase sqlite insert <db> <table> --set col=value
+tablebase sqlite delete <db> <table> --rowid N
+tablebase sqlite dbml <db> [-o file.dbml]                  # DBML schema
 ```
 
 `inspect`, `stats` and `sqlite query` emit JSON with `--json`/by default so
@@ -66,14 +71,17 @@ with one toolkit.
 
 - **VS Code** (`tablebase-vscode`): per-column rainbow highlighting
   (contributed theme colors), CSV/TSV language contributions, shape inspect,
-  column stats, and `csv to-sqlite` / `sqlite tables|query|export` commands
-  that shell out to the `tablebase` CLI (`tablebase.cliPath` setting).
-- **Zed** (`tablebase-zed`): wasm extension with `/tablebase-inspect`,
-  `/tablebase-head`, `/tablebase-stats` slash commands — pure Rust CSV
-  parsing in-process.
+  column stats, an **editable SQLite custom editor** (open any `.db`/`.sqlite`
+  file — browse tables, edit cells, add/delete rows), DBML export, and
+  `csv to-sqlite` / `sqlite *` commands that shell out to the `tablebase`
+  CLI (`tablebase.cliPath` setting).
+- **Zed** (`tablebase-zed`): wasm extension with `/tablebase-*` slash
+  commands — CSV inspect/head/stats parsed in-process, plus
+  `/tablebase-sqlite-{tables,rows,dbml,update,insert,delete}` delegated to
+  the `tablebase` CLI on PATH.
 - **JetBrains** (`tablebase-jetbrains`): Tools-menu actions for CSV inspect,
-  stats, SQLite import/tables/schema/query/export, running the CLI off the
-  EDT.
+  stats, SQLite import/tables/schema/query/export, an editable **SQLite
+  table browser** dialog, and DBML generation — all via the CLI.
 
 ## Web editors
 

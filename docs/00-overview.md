@@ -1,4 +1,6 @@
-# Overview
+# 00 — Overview
+
+Product vision and scope for `tablebase`.
 
 `tablebase` is a CSV and SQLite toolkit in a single Rust binary. It exists to
 replace the pile of one-off scripts people write to answer simple questions
