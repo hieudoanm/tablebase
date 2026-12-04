@@ -5,5 +5,7 @@ minimumReleaseAge: 0
 
 allowBuilds:
   '@parcel/watcher': false
+  '@vscode/vsce-sign': true
+  esbuild: true
   sharp: false
   unrs-resolver: false
