@@ -10,7 +10,12 @@ use crate::{DelimiterArg, csv_cmd::Result, must_exist};
 #[derive(Subcommand)]
 pub enum SqliteCommand {
     /// List tables with row counts.
-    Tables { db: PathBuf },
+    Tables {
+        db: PathBuf,
+        /// Emit JSON instead of an aligned table.
+        #[arg(long)]
+        json: bool,
+    },
     /// Show the schema (all tables, or one).
     Schema { db: PathBuf, table: Option<String> },
     /// Run a read query and print JSON rows.
@@ -43,15 +48,61 @@ pub enum SqliteCommand {
         source: String,
         out: PathBuf,
     },
+    /// Show rows of a table as JSON (includes `_tb_rowid` for rowid tables).
+    Rows {
+        db: PathBuf,
+        table: String,
+        /// Max rows to print (default: all).
+        #[arg(long)]
+        limit: Option<usize>,
+    },
+    /// Update one cell: `tablebase sqlite update db t --rowid N --set col=value`.
+    /// Values are parsed as JSON when possible (`12`, `1.5`, `true`, `null`,
+    /// `"text"`), otherwise stored as TEXT.
+    Update {
+        db: PathBuf,
+        table: String,
+        #[arg(long)]
+        rowid: i64,
+        /// Column assignment, repeatable: `--set name=Alice --set age=30`.
+        #[arg(long = "set", value_name = "COL=VALUE", required = true)]
+        sets: Vec<String>,
+    },
+    /// Insert a row: `--set col=value` per column (repeatable).
+    Insert {
+        db: PathBuf,
+        table: String,
+        #[arg(long = "set", value_name = "COL=VALUE")]
+        sets: Vec<String>,
+    },
+    /// Delete one row by rowid.
+    Delete {
+        db: PathBuf,
+        table: String,
+        #[arg(long)]
+        rowid: i64,
+    },
+    /// Generate DBML (dbdiagram.io schema) for the whole database.
+    Dbml {
+        db: PathBuf,
+        /// Write to a file instead of stdout.
+        #[arg(long, short = 'o')]
+        out: Option<PathBuf>,
+    },
 }
 
 pub fn run(command: SqliteCommand) -> Result<()> {
     match command {
-        SqliteCommand::Tables { db } => {
+        SqliteCommand::Tables { db, json } => {
             let db = must_exist(&db, "database")?;
             let conn = SqliteDb::open(&db, false)?;
-            for t in conn.tables()? {
-                println!("{:<40} {}", t.name, t.rows);
+            let tables = conn.tables()?;
+            if json {
+                println!("{}", serde_json::to_string_pretty(&tables)?);
+            } else {
+                for t in tables {
+                    println!("{:<40} {}", t.name, t.rows);
+                }
             }
         }
         SqliteCommand::Schema { db, table } => {
@@ -125,8 +176,97 @@ pub fn run(command: SqliteCommand) -> Result<()> {
                 println!("wrote {} rows to {}", rows.len(), out.display());
             }
         }
+        SqliteCommand::Rows { db, table, limit } => {
+            let db = must_exist(&db, "database")?;
+            let conn = SqliteDb::open(&db, false)?;
+            let rows = conn.rows_json(&table, limit)?;
+            if rows.is_empty() {
+                println!("(0 rows)");
+            } else {
+                println!("{}", serde_json::to_string_pretty(&rows)?);
+            }
+        }
+        SqliteCommand::Update {
+            db,
+            table,
+            rowid,
+            sets,
+        } => {
+            let db = must_exist(&db, "database")?;
+            let conn = SqliteDb::open(&db, false)?;
+            require_rowid(&conn, &table)?;
+            let mut changed = 0;
+            for (col, val) in parse_sets(&sets)? {
+                changed += conn.update_cell(&table, rowid, &col, &val)?;
+            }
+            println!("{changed} cell(s) updated");
+        }
+        SqliteCommand::Insert { db, table, sets } => {
+            let db = must_exist(&db, "database")?;
+            let conn = SqliteDb::open(&db, false)?;
+            let values = parse_sets_map(&sets)?;
+            let n = conn.insert_row(&table, &values)?;
+            println!("{n} row(s) inserted (rowid {})", conn.last_insert_rowid());
+        }
+        SqliteCommand::Delete { db, table, rowid } => {
+            let db = must_exist(&db, "database")?;
+            let conn = SqliteDb::open(&db, false)?;
+            require_rowid(&conn, &table)?;
+            let n = conn.delete_row(&table, rowid)?;
+            println!("{n} row(s) deleted");
+        }
+        SqliteCommand::Dbml { db, out } => {
+            let db = must_exist(&db, "database")?;
+            let conn = SqliteDb::open(&db, false)?;
+            let dbml = tablebase_core::dbml::generate(&conn)?;
+            match out {
+                Some(path) => {
+                    std::fs::write(&path, &dbml)?;
+                    println!("wrote {}", path.display());
+                }
+                None => print!("{dbml}"),
+            }
+        }
     }
     Ok(())
+}
+
+fn require_rowid(conn: &SqliteDb, table: &str) -> Result<()> {
+    if conn.has_rowid(table)? {
+        Ok(())
+    } else {
+        Err(format!("table {table} is WITHOUT ROWID — row editing not supported").into())
+    }
+}
+
+/// Parse `--set col=value` pairs. `value` is JSON-decoded when possible
+/// (number, true/false, null, "quoted"), else kept as a raw string.
+fn parse_sets(sets: &[String]) -> Result<Vec<(String, serde_json::Value)>> {
+    sets.iter().map(|s| parse_set(s)).collect()
+}
+
+fn parse_sets_map(sets: &[String]) -> Result<serde_json::Map<String, serde_json::Value>> {
+    let mut map = serde_json::Map::new();
+    for (k, v) in parse_sets(sets)? {
+        map.insert(k, v);
+    }
+    Ok(map)
+}
+
+fn parse_set(s: &str) -> Result<(String, serde_json::Value)> {
+    let (col, raw) = s.split_once('=').ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("--set expects COL=VALUE, got {s:?}"),
+        )
+    })?;
+    let col = col.trim().to_string();
+    if col.is_empty() {
+        return Err("--set has an empty column name".into());
+    }
+    let value = serde_json::from_str(raw)
+        .unwrap_or_else(|_| serde_json::Value::String(raw.trim_matches('"').to_string()));
+    Ok((col, value))
 }
 
 fn table_name_for(path: &std::path::Path) -> String {

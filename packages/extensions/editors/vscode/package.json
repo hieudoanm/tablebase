@@ -1,7 +1,7 @@
 {
   "name": "tablebase-vscode",
   "displayName": "tablebase",
-  "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and tablebase CLI commands — a Rainbow CSV / Edit CSV replacement",
+  "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and tablebase CLI commands \u2014 a Rainbow CSV / Edit CSV replacement",
   "version": "0.0.1",
   "private": true,
   "publisher": "hieudoanm",
@@ -42,36 +42,144 @@
     "onLanguage:csv",
     "onLanguage:tsv",
     "onLanguage:sql",
-    "onLanguage:sqlite"
+    "onLanguage:sqlite",
+    "onCustomEditor:tablebase.sqliteEditor",
+    "onCustomEditor:tablebase.csvEditor"
   ],
   "contributes": {
     "languages": [
       {
         "id": "csv",
-        "aliases": ["CSV", "csv"],
-        "extensions": [".csv"],
+        "aliases": [
+          "CSV",
+          "csv"
+        ],
+        "extensions": [
+          ".csv"
+        ],
         "configuration": "./language-configuration.json"
       },
       {
         "id": "tsv",
-        "aliases": ["TSV", "tsv"],
-        "extensions": [".tsv"],
+        "aliases": [
+          "TSV",
+          "tsv"
+        ],
+        "extensions": [
+          ".tsv"
+        ],
         "configuration": "./language-configuration.json"
       }
     ],
     "colors": [
-      { "id": "tablebase.rainbow.0", "description": "tablebase rainbow column 0", "defaults": { "light": "#e3f2fd", "dark": "#0d47a1", "highContrast": "#005a9e" } },
-      { "id": "tablebase.rainbow.1", "description": "tablebase rainbow column 1", "defaults": { "light": "#e8f5e9", "dark": "#1b5e20", "highContrast": "#1b5e20" } },
-      { "id": "tablebase.rainbow.2", "description": "tablebase rainbow column 2", "defaults": { "light": "#fff3e0", "dark": "#e65100", "highContrast": "#bf360c" } },
-      { "id": "tablebase.rainbow.3", "description": "tablebase rainbow column 3", "defaults": { "light": "#fce4ec", "dark": "#880e4f", "highContrast": "#ad1457" } },
-      { "id": "tablebase.rainbow.4", "description": "tablebase rainbow column 4", "defaults": { "light": "#f3e5f5", "dark": "#4a148c", "highContrast": "#4a148c" } },
-      { "id": "tablebase.rainbow.5", "description": "tablebase rainbow column 5", "defaults": { "light": "#e0f7fa", "dark": "#006064", "highContrast": "#00838f" } },
-      { "id": "tablebase.rainbow.6", "description": "tablebase rainbow column 6", "defaults": { "light": "#fffde7", "dark": "#f57f17", "highContrast": "#ff6f00" } },
-      { "id": "tablebase.rainbow.7", "description": "tablebase rainbow column 7", "defaults": { "light": "#efebe9", "dark": "#3e2723", "highContrast": "#4e342e" } },
-      { "id": "tablebase.rainbow.8", "description": "tablebase rainbow column 8", "defaults": { "light": "#e8eaf6", "dark": "#283593", "highContrast": "#303f9f" } },
-      { "id": "tablebase.rainbow.9", "description": "tablebase rainbow column 9", "defaults": { "light": "#f1f8e9", "dark": "#33691e", "highContrast": "#558b2f" } },
-      { "id": "tablebase.rainbow.10", "description": "tablebase rainbow column 10", "defaults": { "light": "#e0f2f1", "dark": "#004d40", "highContrast": "#00695c" } },
-      { "id": "tablebase.rainbow.11", "description": "tablebase rainbow column 11", "defaults": { "light": "#fbe9e7", "dark": "#bf360c", "highContrast": "#d84315" } }
+      {
+        "id": "tablebase.rainbow.0",
+        "description": "tablebase rainbow column 0",
+        "defaults": {
+          "light": "#e3f2fd",
+          "dark": "#0d47a1",
+          "highContrast": "#005a9e"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.1",
+        "description": "tablebase rainbow column 1",
+        "defaults": {
+          "light": "#e8f5e9",
+          "dark": "#1b5e20",
+          "highContrast": "#1b5e20"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.2",
+        "description": "tablebase rainbow column 2",
+        "defaults": {
+          "light": "#fff3e0",
+          "dark": "#e65100",
+          "highContrast": "#bf360c"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.3",
+        "description": "tablebase rainbow column 3",
+        "defaults": {
+          "light": "#fce4ec",
+          "dark": "#880e4f",
+          "highContrast": "#ad1457"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.4",
+        "description": "tablebase rainbow column 4",
+        "defaults": {
+          "light": "#f3e5f5",
+          "dark": "#4a148c",
+          "highContrast": "#4a148c"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.5",
+        "description": "tablebase rainbow column 5",
+        "defaults": {
+          "light": "#e0f7fa",
+          "dark": "#006064",
+          "highContrast": "#00838f"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.6",
+        "description": "tablebase rainbow column 6",
+        "defaults": {
+          "light": "#fffde7",
+          "dark": "#f57f17",
+          "highContrast": "#ff6f00"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.7",
+        "description": "tablebase rainbow column 7",
+        "defaults": {
+          "light": "#efebe9",
+          "dark": "#3e2723",
+          "highContrast": "#4e342e"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.8",
+        "description": "tablebase rainbow column 8",
+        "defaults": {
+          "light": "#e8eaf6",
+          "dark": "#283593",
+          "highContrast": "#303f9f"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.9",
+        "description": "tablebase rainbow column 9",
+        "defaults": {
+          "light": "#f1f8e9",
+          "dark": "#33691e",
+          "highContrast": "#558b2f"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.10",
+        "description": "tablebase rainbow column 10",
+        "defaults": {
+          "light": "#e0f2f1",
+          "dark": "#004d40",
+          "highContrast": "#00695c"
+        }
+      },
+      {
+        "id": "tablebase.rainbow.11",
+        "description": "tablebase rainbow column 11",
+        "defaults": {
+          "light": "#fbe9e7",
+          "dark": "#bf360c",
+          "highContrast": "#d84315"
+        }
+      }
     ],
     "commands": [
       {
@@ -91,23 +199,65 @@
       },
       {
         "command": "tablebase.csvToSqlite",
-        "title": "Import CSV into SQLite…",
+        "title": "Import CSV into SQLite\u2026",
         "category": "tablebase"
       },
       {
         "command": "tablebase.sqliteTables",
-        "title": "List SQLite Tables…",
+        "title": "List SQLite Tables\u2026",
         "category": "tablebase"
       },
       {
         "command": "tablebase.sqliteQuery",
-        "title": "Query SQLite Database…",
+        "title": "Query SQLite Database\u2026",
         "category": "tablebase"
       },
       {
         "command": "tablebase.sqliteExportCsv",
-        "title": "Export SQLite Table to CSV…",
+        "title": "Export SQLite Table to CSV\u2026",
         "category": "tablebase"
+      },
+      {
+        "command": "tablebase.sqliteDbml",
+        "title": "Generate DBML from SQLite\u2026",
+        "category": "tablebase"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "tablebase.csvEditor",
+        "displayName": "tablebase CSV Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.csv"
+          },
+          {
+            "filenamePattern": "*.tsv"
+          }
+        ],
+        "priority": "default"
+      },
+      {
+        "viewType": "tablebase.sqliteEditor",
+        "displayName": "tablebase SQLite Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.sqlite"
+          },
+          {
+            "filenamePattern": "*.sqlite3"
+          },
+          {
+            "filenamePattern": "*.db"
+          },
+          {
+            "filenamePattern": "*.db3"
+          },
+          {
+            "filenamePattern": "*.sdb"
+          }
+        ],
+        "priority": "default"
       }
     ],
     "configuration": {

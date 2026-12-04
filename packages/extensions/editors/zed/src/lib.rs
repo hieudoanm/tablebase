@@ -4,10 +4,18 @@
 //! extension parses CSV/TSV in-process and returns results as slash-command
 //! text — the assistant (or the user) can write them where needed.
 //!
-//! Commands (all take a worktree-relative CSV/TSV path):
+//! Commands (CSV/TSV — parsed in-process):
 //!   /tablebase-inspect <file.csv>   shape: delimiter, rows, columns, header
 //!   /tablebase-head <file.csv> [n]  first n rows as CSV text
 //!   /tablebase-stats <file.csv>     per-column fill/numeric/min/max/distinct
+//!
+//! SQLite commands (delegated to the `tablebase` CLI on PATH):
+//!   /tablebase-sqlite-tables <file.db>
+//!   /tablebase-sqlite-rows <file.db> <table> [limit]
+//!   /tablebase-sqlite-dbml <file.db>
+//!   /tablebase-sqlite-update <file.db> <table> <rowid> <col> <value>
+//!   /tablebase-sqlite-insert <file.db> <table> [col=value ...]
+//!   /tablebase-sqlite-delete <file.db> <table> <rowid>
 
 use csv::StringRecord;
 use zed_extension_api::{self as zed};
@@ -26,6 +34,9 @@ impl zed::Extension for TablebaseExtension {
         worktree: Option<&zed::Worktree>,
     ) -> zed::Result<zed::SlashCommandOutput> {
         let worktree = worktree.ok_or("no worktree available")?;
+        if command.name.starts_with("tablebase-sqlite-") {
+            return sqlite_command(&command.name, &args, worktree);
+        }
         let rel = args
             .first()
             .ok_or("usage: /tablebase-<cmd> <file.csv>")?
@@ -48,6 +59,108 @@ impl zed::Extension for TablebaseExtension {
             other => Err(format!("unknown command: {other}")),
         }
     }
+}
+
+fn is_sqlite_file(rel: &str) -> bool {
+    let lower = rel.to_lowercase();
+    lower.ends_with(".db")
+        || lower.ends_with(".sqlite")
+        || lower.ends_with(".sqlite3")
+        || lower.ends_with(".db3")
+        || lower.ends_with(".sdb")
+}
+
+/// Resolve a worktree-relative path to absolute.
+fn abs_path(worktree: &zed::Worktree, rel: &str) -> String {
+    format!(
+        "{}/{}",
+        worktree.root_path().trim_end_matches('/'),
+        rel.trim_start_matches('/')
+    )
+}
+
+/// Run `tablebase <args>` and return stdout on success.
+fn run_cli(args: &[&str]) -> zed::Result<String> {
+    let mut cmd = zed::process::Command::new("tablebase").args(args.iter().copied());
+    let out = cmd
+        .output()
+        .map_err(|e| format!("cannot run `tablebase` (is it on PATH?): {e}"))?;
+    let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
+    if out.status != Some(0) {
+        let stderr = String::from_utf8_lossy(&out.stderr).into_owned();
+        return Err(format!(
+            "tablebase {} failed: {}",
+            args.join(" "),
+            stderr.trim()
+        ));
+    }
+    Ok(stdout)
+}
+
+/// `/tablebase-sqlite-*` commands — thin wrappers over the CLI.
+fn sqlite_command(
+    name: &str,
+    args: &[String],
+    worktree: &zed::Worktree,
+) -> zed::Result<zed::SlashCommandOutput> {
+    let rel = args
+        .first()
+        .ok_or("usage: /tablebase-sqlite-<cmd> <file.db> [args]")?
+        .to_string();
+    if !is_sqlite_file(&rel) {
+        return Err("expected a .db/.sqlite/.sqlite3/.db3/.sdb path".into());
+    }
+    let db = abs_path(worktree, &rel);
+
+    let cli_args: Vec<String> = match name {
+        "tablebase-sqlite-tables" => vec!["sqlite".into(), "tables".into(), db],
+        "tablebase-sqlite-rows" => {
+            let table = args.get(1).ok_or("missing table name")?;
+            let mut v = vec!["sqlite".into(), "rows".into(), db, table.clone()];
+            if let Some(n) = args.get(2).and_then(|s| s.parse::<usize>().ok()) {
+                v.push("--limit".into());
+                v.push(n.to_string());
+            }
+            v
+        }
+        "tablebase-sqlite-dbml" => vec!["sqlite".into(), "dbml".into(), db],
+        "tablebase-sqlite-update" => {
+            let (table, rowid, col, value) = (
+                args.get(1).ok_or("missing table")?,
+                args.get(2).ok_or("missing rowid")?,
+                args.get(3).ok_or("missing column")?,
+                args.get(4).ok_or("missing value")?,
+            );
+            vec![
+                "sqlite".into(), "update".into(), db, table.clone(),
+                "--rowid".into(), rowid.clone(), "--set".into(),
+                format!("{col}={value}"),
+            ]
+        }
+        "tablebase-sqlite-insert" => {
+            let table = args.get(1).ok_or("missing table")?;
+            let mut v = vec!["sqlite".into(), "insert".into(), db, table.clone()];
+            for pair in args.iter().skip(2) {
+                v.push("--set".into());
+                v.push(pair.clone());
+            }
+            v
+        }
+        "tablebase-sqlite-delete" => {
+            let (table, rowid) = (
+                args.get(1).ok_or("missing table")?,
+                args.get(2).ok_or("missing rowid")?,
+            );
+            vec![
+                "sqlite".into(), "delete".into(), db, table.clone(),
+                "--rowid".into(), rowid.clone(),
+            ]
+        }
+        other => return Err(format!("unknown command: {other}")),
+    };
+
+    let refs: Vec<&str> = cli_args.iter().map(String::as_str).collect();
+    run_cli(&refs).map(text_output)
 }
 
 fn is_table_file(rel: &str) -> bool {

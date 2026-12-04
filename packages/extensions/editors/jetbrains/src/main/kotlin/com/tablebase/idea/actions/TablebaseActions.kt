@@ -15,7 +15,7 @@ import com.tablebase.idea.TablebaseCli
 import com.tablebase.idea.TablebaseSettings
 import java.io.File
 
-private fun notify(
+internal fun notify(
     project: Project,
     message: String,
     type: NotificationType = NotificationType.INFORMATION,
@@ -27,10 +27,10 @@ private fun notify(
     }
 }
 
-private fun notifyError(project: Project, message: String) =
+internal fun notifyError(project: Project, message: String) =
     notify(project, message, NotificationType.ERROR)
 
-private fun notifyInfo(project: Project, message: String) =
+internal fun notifyInfo(project: Project, message: String) =
     notify(project, message, NotificationType.INFORMATION)
 
 /** The file selected in the project tree / editor, if any. */
@@ -39,10 +39,11 @@ private fun selectedFile(e: AnActionEvent): VirtualFile? =
 
 /** Runs a `tablebase` CLI command off the EDT and reports the outcome. The
  * result text is surfaced via [onOutput] (or a balloon notification). */
-private fun runCli(
+internal fun runCli(
     project: Project,
     args: List<String>,
     onOutput: ((String) -> Unit)? = null,
+    onError: ((String) -> Unit)? = null,
 ) {
     val cmd = listOf(TablebaseSettings.cliPath) + args
     ApplicationManager.getApplication().executeOnPooledThread {
@@ -57,18 +58,16 @@ private fun runCli(
                     if (onOutput != null) onOutput(output)
                     else notifyInfo(project, "tablebase ${args.first()} succeeded")
                 } else {
-                    notifyError(
-                        project,
-                        "tablebase ${args.joinToString(" ")} failed (exit $code):\n${output.take(500)}",
-                    )
+                    val message =
+                        "tablebase ${args.joinToString(" ")} failed (exit $code):\n${output.take(500)}"
+                    if (onError != null) onError(message) else notifyError(project, message)
                 }
             }
         } catch (ex: Exception) {
             ApplicationManager.getApplication().invokeLater {
-                notifyError(
-                    project,
-                    "Failed to run tablebase: ${ex.message} — install it or set the CLI path in Settings → Tools → tablebase",
-                )
+                val message =
+                    "Failed to run tablebase: ${ex.message} — install it or set the CLI path in Settings → Tools → tablebase"
+                if (onError != null) onError(message) else notifyError(project, message)
             }
         }
     }
@@ -219,6 +218,43 @@ class SqliteQueryAction : AnAction(
         if (sql.isNullOrEmpty()) return
         runCli(project, TablebaseCli.queryArgs(path, sql)) { output ->
             notifyInfo(project, output.trim().take(900))
+        }
+    }
+}
+
+/** Open the editable SQLite table browser for the selected database. */
+class BrowseSqliteTablesAction : AnAction(
+    "Browse SQLite Tables",
+    "Open an editable table browser for the selected database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        SqliteBrowserDialog(project, path).show()
+    }
+}
+
+/** `tablebase sqlite dbml <db> -o <db>.dbml` on the selected database. */
+class SqliteDbmlAction : AnAction(
+    "Generate DBML",
+    "Write a DBML (dbdiagram.io) schema file next to the selected database",
+    null,
+) {
+    override fun update(e: AnActionEvent) {
+        e.presentation.isEnabledAndVisible = e.project != null
+    }
+
+    override fun actionPerformed(e: AnActionEvent) {
+        val project = e.project ?: return
+        val path = requireSqlite(e, project) ?: return
+        val out = path.substringBeforeLast('.') + ".dbml"
+        runCli(project, TablebaseCli.dbmlArgs(path, out)) { output ->
+            notifyInfo(project, output.trim().lineSequence().lastOrNull() ?: "wrote $out")
         }
     }
 }

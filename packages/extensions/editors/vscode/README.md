@@ -12,9 +12,13 @@ Edit CSV replacement.
 - **Inspect** — *Tablebase: Inspect CSV/TSV* shows delimiter, row/column
   counts, header guess and column names; a status-bar item shows `rows×cols`.
 - **Stats** — *Tablebase: CSV Column Stats* runs `tablebase csv stats`.
-- **SQLite** — *Import CSV into SQLite*, *List SQLite Tables*,
-  *Query SQLite Database*, *Export SQLite to CSV* — all via the `tablebase`
-  CLI (`tablebase.cliPath` setting, default `tablebase` on PATH).
+- **SQLite custom editor** — opening a `.sqlite`/`.db`/`.sqlite3`/`.db3`/`.sdb`
+  file shows an editable table browser: table list with row counts, cell
+  editing (writes through `tablebase sqlite update`), add/delete rows, and a
+  *Generate DBML* button. WITHOUT ROWID tables open read-only.
+- **SQLite commands** — *List SQLite Tables*, *Query SQLite Database*,
+  *Export SQLite to CSV*, *Generate DBML from SQLite* — all via the
+  `tablebase` CLI (`tablebase.cliPath` setting, default `tablebase` on PATH).
 
 ## Develop
 

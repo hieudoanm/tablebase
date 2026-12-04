@@ -2,7 +2,8 @@
 //! editor extensions.
 
 pub mod csv;
+pub mod dbml;
 pub mod sqlite;
 
 pub use csv::{ColumnStats, CsvInfo, sniff_delimiter};
-pub use sqlite::{SqliteDb, TableInfo};
+pub use sqlite::{ColumnInfo, ForeignKey, IndexInfo, SqliteDb, TableInfo};

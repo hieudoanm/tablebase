@@ -31,6 +31,30 @@ object TablebaseCli {
     fun exportArgs(db: String, source: String, out: String): List<String> =
         listOf("sqlite", "export", db, source, out)
 
+    /** `tablebase sqlite tables <db> --json` */
+    fun tablesJsonArgs(db: String): List<String> =
+        listOf("sqlite", "tables", db, "--json")
+
+    /** `tablebase sqlite rows <db> <table> --limit <n>` */
+    fun rowsArgs(db: String, table: String, limit: Int = 1000): List<String> =
+        listOf("sqlite", "rows", db, table, "--limit", limit.toString())
+
+    /** `tablebase sqlite update <db> <table> --rowid <id> --set <col=value>` */
+    fun updateArgs(db: String, table: String, rowid: Long, col: String, value: String): List<String> =
+        listOf("sqlite", "update", db, table, "--rowid", rowid.toString(), "--set", "$col=$value")
+
+    /** `tablebase sqlite insert <db> <table>` — DEFAULT VALUES row. */
+    fun insertArgs(db: String, table: String): List<String> =
+        listOf("sqlite", "insert", db, table)
+
+    /** `tablebase sqlite delete <db> <table> --rowid <id>` */
+    fun deleteArgs(db: String, table: String, rowid: Long): List<String> =
+        listOf("sqlite", "delete", db, table, "--rowid", rowid.toString())
+
+    /** `tablebase sqlite dbml <db> -o <out>` */
+    fun dbmlArgs(db: String, out: String): List<String> =
+        listOf("sqlite", "dbml", db, "-o", out)
+
     /** True for files the CSV commands accept. */
     fun isCsvFile(path: String): Boolean {
         val lower = path.lowercase()

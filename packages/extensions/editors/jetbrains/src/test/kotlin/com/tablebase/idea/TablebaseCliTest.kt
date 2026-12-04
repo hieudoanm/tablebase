@@ -71,6 +71,54 @@ class TablebaseCliTest {
     }
 
     @Test
+    fun `rowsArgs builds the sqlite rows command line`() {
+        assertEquals(
+            listOf("sqlite", "rows", "app.db", "users", "--limit", "500"),
+            TablebaseCli.rowsArgs("app.db", "users", 500),
+        )
+    }
+
+    @Test
+    fun `updateArgs builds the sqlite update command line`() {
+        assertEquals(
+            listOf("sqlite", "update", "app.db", "users", "--rowid", "7", "--set", "name=alice"),
+            TablebaseCli.updateArgs("app.db", "users", 7, "name", "alice"),
+        )
+    }
+
+    @Test
+    fun `insertArgs builds the sqlite insert command line`() {
+        assertEquals(
+            listOf("sqlite", "insert", "app.db", "users"),
+            TablebaseCli.insertArgs("app.db", "users"),
+        )
+    }
+
+    @Test
+    fun `deleteArgs builds the sqlite delete command line`() {
+        assertEquals(
+            listOf("sqlite", "delete", "app.db", "users", "--rowid", "7"),
+            TablebaseCli.deleteArgs("app.db", "users", 7),
+        )
+    }
+
+    @Test
+    fun `dbmlArgs builds the sqlite dbml command line`() {
+        assertEquals(
+            listOf("sqlite", "dbml", "app.db", "-o", "app.dbml"),
+            TablebaseCli.dbmlArgs("app.db", "app.dbml"),
+        )
+    }
+
+    @Test
+    fun `tablesJsonArgs adds the json flag`() {
+        assertEquals(
+            listOf("sqlite", "tables", "app.db", "--json"),
+            TablebaseCli.tablesJsonArgs("app.db"),
+        )
+    }
+
+    @Test
     fun `isCsvFile accepts csv and tsv only`() {
         assertTrue(TablebaseCli.isCsvFile("/data/users.csv"))
         assertTrue(TablebaseCli.isCsvFile("/data/users.TSV"))

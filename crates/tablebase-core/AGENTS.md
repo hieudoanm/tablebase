@@ -1,7 +1,10 @@
 # tablebase-core — Agent Guide
 
-Library crate: CSV sniffing/stats + SQLite helpers. No I/O beyond file
-reads/writes it is asked to do; no CLI formatting.
+Library crate: CSV sniffing/stats + SQLite helpers + DBML generation. No
+I/O beyond file reads/writes it is asked to do; no CLI formatting.
+
+Modules: `csv` (dialect sniffing, stats), `sqlite` (`SqliteDb` — queries,
+introspection, rowid-addressed row ops), `dbml` (DBML schema output).
 
 ## Conventions
 

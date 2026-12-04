@@ -92,6 +92,64 @@ fn sqlite_roundtrip_import_export() {
 }
 
 #[test]
+fn row_ops_roundtrip() {
+    let conn = SqliteDb::memory().unwrap();
+    conn.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, name TEXT, score REAL)")
+        .unwrap();
+
+    let mut values = serde_json::Map::new();
+    values.insert("id".into(), 1.into());
+    values.insert("name".into(), "alice".into());
+    values.insert("score".into(), 9.5.into());
+    conn.insert_row("t", &values).unwrap();
+
+    let rows = conn.rows_json("t", None).unwrap();
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0]["_tb_rowid"], 1);
+    assert_eq!(rows[0]["name"], "alice");
+    assert_eq!(rows[0]["score"], 9.5);
+
+    conn.update_cell("t", 1, "name", &"bob".into()).unwrap();
+    conn.update_cell("t", 1, "score", &serde_json::json!(10))
+        .unwrap();
+    let rows = conn.rows_json("t", None).unwrap();
+    assert_eq!(rows[0]["name"], "bob");
+    assert_eq!(rows[0]["score"], 10.0);
+
+    conn.delete_row("t", 1).unwrap();
+    assert!(conn.rows_json("t", None).unwrap().is_empty());
+}
+
+#[test]
+fn dbml_generation() {
+    let conn = SqliteDb::memory().unwrap();
+    conn.execute(
+        "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT NOT NULL, \
+         email TEXT UNIQUE)",
+    )
+    .unwrap();
+    conn.execute(
+        "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, \
+         total REAL DEFAULT 0, FOREIGN KEY (user_id) REFERENCES users(id))",
+    )
+    .unwrap();
+    conn.execute("CREATE INDEX idx_orders_total ON orders(total)")
+        .unwrap();
+
+    let dbml = tablebase_core::dbml::generate(&conn).unwrap();
+    assert!(dbml.contains("Table users {"), "{dbml}");
+    assert!(dbml.contains("id INTEGER [pk]"), "{dbml}");
+    assert!(dbml.contains("name TEXT [not null]"), "{dbml}");
+    assert!(dbml.contains("Table orders {"), "{dbml}");
+    assert!(dbml.contains("total REAL [default: `0`]"), "{dbml}");
+    assert!(
+        dbml.contains("indexes { (total) [name: 'idx_orders_total'] }"),
+        "{dbml}"
+    );
+    assert!(dbml.contains("Ref: orders.user_id > users.id"), "{dbml}");
+}
+
+#[test]
 fn quote_ident_escapes() {
     assert_eq!(
         tablebase_core::sqlite::quote_ident("plain_name").unwrap(),

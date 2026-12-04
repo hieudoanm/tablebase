@@ -18,3 +18,27 @@ requires_argument = true
 [slash_commands.tablebase-stats]
 description = "Per-column stats for a CSV/TSV file: /tablebase-stats <file.csv>"
 requires_argument = true
+
+[slash_commands.tablebase-sqlite-tables]
+description = "List tables in a SQLite database: /tablebase-sqlite-tables <file.db>"
+requires_argument = true
+
+[slash_commands.tablebase-sqlite-rows]
+description = "Show rows of a SQLite table as JSON: /tablebase-sqlite-rows <file.db> <table> [limit]"
+requires_argument = true
+
+[slash_commands.tablebase-sqlite-dbml]
+description = "Generate DBML schema for a SQLite database: /tablebase-sqlite-dbml <file.db>"
+requires_argument = true
+
+[slash_commands.tablebase-sqlite-update]
+description = "Update a SQLite cell: /tablebase-sqlite-update <file.db> <table> <rowid> <col> <value>"
+requires_argument = true
+
+[slash_commands.tablebase-sqlite-insert]
+description = "Insert a SQLite row: /tablebase-sqlite-insert <file.db> <table> [col=value ...]"
+requires_argument = true
+
+[slash_commands.tablebase-sqlite-delete]
+description = "Delete a SQLite row: /tablebase-sqlite-delete <file.db> <table> <rowid>"
+requires_argument = true

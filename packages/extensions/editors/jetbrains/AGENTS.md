@@ -7,8 +7,11 @@ Kotlin IntelliJ plugin; all work delegates to the `tablebase` CLI via
 
 - `TablebaseCli.kt` — pure argument builders + file-type checks (IDE-free,
   unit-tested)
-- `actions/TablebaseActions.kt` — notifications + `runCli` + the seven
+- `actions/TablebaseActions.kt` — notifications + `runCli` + the CSV/SQLite
   actions; IDE-bound, excluded from the coverage gate
+- `actions/SqliteBrowserDialog.kt` — editable JTable browser for database
+  tables (cell edits → `sqlite update`, add/delete row buttons); parses
+  `tables --json`/`rows` output with Gson
 - `TablebaseSettings*.kt` — CLI path persisted to `tablebase.xml`
 - `plugin.xml` — id `io.github.hieudoanm.tablebase.idea`
 

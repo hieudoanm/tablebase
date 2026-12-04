@@ -5,6 +5,8 @@ import * as vscode from 'vscode';
 import { RainbowHighlighter } from './rainbow';
 import { formatShape, inspectDocument } from './inspect';
 import { pickDatabase, runTablebase } from './cli';
+import { registerSqliteEditor } from './sqliteEditor';
+import { registerCsvEditor } from './csvEditor';
 
 let rainbow: RainbowHighlighter;
 let output: vscode.OutputChannel;
@@ -21,6 +23,9 @@ export function activate(context: vscode.ExtensionContext): void {
   );
   statusItem.command = 'tablebase.inspectCsv';
   context.subscriptions.push(statusItem);
+
+  registerSqliteEditor(context, output);
+  registerCsvEditor(context);
 
   const refreshStatus = (editor?: vscode.TextEditor) => {
     const doc = editor?.document ?? vscode.window.activeTextEditor?.document;
@@ -197,6 +202,30 @@ export function activate(context: vscode.ExtensionContext): void {
       if (code === 0) {
         vscode.window.showInformationMessage(
           `tablebase: exported to ${out.fsPath}`
+        );
+      }
+    }),
+
+    vscode.commands.registerCommand('tablebase.sqliteDbml', async () => {
+      const editor = vscode.window.activeTextEditor;
+      const db =
+        editor && /\.(sqlite|sqlite3|db|db3|sdb)$/i.test(editor.document.fileName)
+          ? vscode.Uri.file(editor.document.fileName)
+          : await pickDatabase('Generate DBML from SQLite');
+      if (!db) {
+        return;
+      }
+      const out = db.fsPath.replace(/\.[^.]+$/, '') + '.dbml';
+      const { code, stderr } = await runTablebase(
+        ['sqlite', 'dbml', db.fsPath, '-o', out],
+        output
+      );
+      if (code === 0) {
+        const doc = await vscode.workspace.openTextDocument(out);
+        await vscode.window.showTextDocument(doc);
+      } else {
+        vscode.window.showErrorMessage(
+          `tablebase: dbml failed — ${stderr.trim()}`
         );
       }
     })

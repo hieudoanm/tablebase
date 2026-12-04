@@ -1,10 +1,21 @@
 #!/bin/sh
-# Build tablebase from source and install to ~/.local/bin.
+# Build tablebase from source and install to ~/.local/bin,
+# then install the VS Code extension if `code` is available.
 set -eu
 
 cd "$(dirname "$0")/.."
+
 cargo build --release -p tablebase-cli
 mkdir -p "$HOME/.local/bin"
 cp target/release/tablebase "$HOME/.local/bin/tablebase"
 echo "installed tablebase → $HOME/.local/bin/tablebase"
 echo "ensure $HOME/.local/bin is on your PATH"
+
+if command -v code >/dev/null 2>&1; then
+  echo "building VS Code extension…"
+  (cd packages/extensions/editors/vscode && pnpm install --frozen-lockfile && pnpm package)
+  code --install-extension packages/extensions/editors/vscode/build/extension-vscode-tablebase.vsix --force
+  echo "installed tablebase-vscode extension"
+else
+  echo "note: 'code' not found — skipping VS Code extension install"
+fi

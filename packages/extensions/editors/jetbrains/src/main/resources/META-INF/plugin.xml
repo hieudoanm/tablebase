@@ -46,6 +46,11 @@
                     text="Query SQLite Database" description="Run a SQL query against the selected database"/>
             <action id="tablebase.SqliteExport" class="com.tablebase.idea.actions.SqliteExportAction"
                     text="Export SQLite to CSV" description="Export a table or query result to CSV"/>
+            <separator/>
+            <action id="tablebase.BrowseSqliteTables" class="com.tablebase.idea.actions.BrowseSqliteTablesAction"
+                    text="Browse SQLite Tables" description="Open an editable table browser for the selected database"/>
+            <action id="tablebase.SqliteDbml" class="com.tablebase.idea.actions.SqliteDbmlAction"
+                    text="Generate DBML" description="Write a DBML schema file next to the selected database"/>
         </group>
     </actions>
 </idea-plugin>

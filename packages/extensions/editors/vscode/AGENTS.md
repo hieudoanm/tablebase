@@ -10,6 +10,11 @@ VS Code extension (TypeScript, esbuild CJS bundle, no wasm).
   decorations; colors are contributed in `package.json`, never hardcode hex
 - `src/inspect.ts` — document shape report + status-bar text
 - `src/cli.ts` — `child_process` bridge to the `tablebase` binary
+- `src/sqliteEditor.ts` — `CustomTextEditorProvider` for `.db`/`.sqlite`/
+  `.sqlite3`/`.db3`/`.sdb`: self-contained webview (inline HTML/JS, CSP
+  nonce) showing a table list + editable grid; all reads/writes go through
+  `tablebase sqlite rows|update|insert|delete` — no sqlite code in the
+  extension itself
 - `src/extension.ts` — activation wiring only
 
 ## Conventions
