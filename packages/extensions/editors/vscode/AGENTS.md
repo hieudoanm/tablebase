@@ -10,6 +10,11 @@ VS Code extension (TypeScript, esbuild CJS bundle, no wasm).
   decorations; colors are contributed in `package.json`, never hardcode hex
 - `src/inspect.ts` — document shape report + status-bar text
 - `src/cli.ts` — `child_process` bridge to the `tablebase` binary
+- `src/csvEditor.ts` — `CustomTextEditorProvider` (`tablebase.csvEditor`,
+  default for `*.csv`/`*.tsv`): spreadsheet grid webview, debounced auto-save
+  back through the backing `TextDocument`
+- `src/activeDocument.ts` — resolves the "current" table file from either a
+  text editor or a focused custom editor; all commands go through it
 - `src/sqliteEditor.ts` — `CustomTextEditorProvider` for `.db`/`.sqlite`/
   `.sqlite3`/`.db3`/`.sdb`: self-contained webview (inline HTML/JS, CSP
   nonce) showing a table list + editable grid; all reads/writes go through

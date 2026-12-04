@@ -426,7 +426,7 @@ dependencies = [
 
 [[package]]
 name = "tablebase-cli"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "clap",
  "csv",
@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "tablebase-core"
-version = "0.1.0"
+version = "0.0.1"
 dependencies = [
  "csv",
  "rusqlite",

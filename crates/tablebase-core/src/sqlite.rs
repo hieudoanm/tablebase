@@ -68,7 +68,7 @@ impl SqliteDb {
     /// Run a query and return rows as JSON-ish string records.
     pub fn query_json(&self, sql: &str) -> Result<Vec<serde_json::Value>, SqliteError> {
         let mut stmt = self.conn.prepare(sql)?;
-        let cols: Vec<String> = stmt.column_names().iter().map(|s| s.to_string()).collect();
+        let cols: Vec<String> = stmt.column_names().map(|s| s.to_string()).collect();
         let mut rows = stmt.query([])?;
         let mut out = Vec::new();
         while let Some(row) = rows.next()? {

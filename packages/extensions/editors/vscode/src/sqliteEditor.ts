@@ -29,36 +29,67 @@ export function registerSqliteEditor(
   return registration;
 }
 
-class SqliteEditorProvider implements vscode.CustomTextEditorProvider {
+let activePanel: vscode.WebviewPanel | undefined;
+let activeUri: vscode.Uri | undefined;
+
+/** The SQLite resource backing the currently focused custom editor, if any. */
+export function activeSqliteDocument(): vscode.Uri | undefined {
+  return activePanel?.active ? activeUri : undefined;
+}
+
+class SqliteEditorProvider implements vscode.CustomReadonlyEditorProvider {
   constructor(private readonly output: vscode.OutputChannel) {}
 
   dispose(): void {}
 
-  resolveCustomTextEditor(
-    document: vscode.TextDocument,
+  /** The webview edits go through the `tablebase` CLI directly, so the
+   * document model is just the resource URI — no TextDocument/backup. */
+  async openCustomDocument(
+    resource: vscode.Uri
+  ): Promise<vscode.CustomDocument> {
+    return { uri: resource, dispose: async () => {} };
+  }
+
+  resolveCustomEditor(
+    document: vscode.CustomDocument,
     webviewPanel: vscode.WebviewPanel
   ): void {
+    const resource = document.uri;
+    activePanel = webviewPanel;
+    activeUri = resource;
+    webviewPanel.onDidDispose(() => {
+      if (activePanel === webviewPanel) {
+        activePanel = undefined;
+        activeUri = undefined;
+      }
+    });
+    webviewPanel.onDidChangeViewState((e) => {
+      if (e.webviewPanel.active) {
+        activePanel = webviewPanel;
+        activeUri = resource;
+      }
+    });
     webviewPanel.webview.options = {
       enableScripts: true,
       localResourceRoots: [],
     };
     webviewPanel.webview.html = this.html();
     webviewPanel.webview.onDidReceiveMessage((msg: WebviewMessage) =>
-      this.onMessage(document, webviewPanel.webview, msg)
+      this.onMessage(resource, webviewPanel.webview, msg)
     );
-    void this.sendTables(document, webviewPanel.webview);
+    void this.sendTables(resource, webviewPanel.webview);
   }
 
   private async onMessage(
-    document: vscode.TextDocument,
+    resource: vscode.Uri,
     webview: vscode.Webview,
     msg: WebviewMessage
   ): Promise<void> {
-    const db = document.uri.fsPath;
+    const db = resource.fsPath;
     switch (msg.command) {
       case 'ready':
       case 'refresh':
-        await this.sendTables(document, webview);
+        await this.sendTables(resource, webview);
         break;
       case 'selectTable':
         if (msg.table) {
@@ -136,11 +167,11 @@ class SqliteEditorProvider implements vscode.CustomTextEditorProvider {
   }
 
   private async sendTables(
-    document: vscode.TextDocument,
+    resource: vscode.Uri,
     webview: vscode.Webview
   ): Promise<void> {
     const { stdout, code } = await runTablebase(
-      ['sqlite', 'tables', document.uri.fsPath, '--json'],
+      ['sqlite', 'tables', resource.fsPath, '--json'],
       this.output
     );
     if (code !== 0) {

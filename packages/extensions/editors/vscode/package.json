@@ -4,6 +4,7 @@
   "description": "CSV/TSV and SQLite tools: dialect sniffing, rainbow column highlighting, stats and tablebase CLI commands \u2014 a Rainbow CSV / Edit CSV replacement",
   "version": "0.0.1",
   "private": true,
+  "icon": "images/icon.png",
   "publisher": "hieudoanm",
   "license": "MIT",
   "author": {

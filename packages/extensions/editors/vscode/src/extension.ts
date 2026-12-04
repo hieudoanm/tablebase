@@ -7,6 +7,7 @@ import { formatShape, inspectDocument } from './inspect';
 import { pickDatabase, runTablebase } from './cli';
 import { registerSqliteEditor } from './sqliteEditor';
 import { registerCsvEditor } from './csvEditor';
+import { activeTableDocument, activeTableUri } from './activeDocument';
 
 let rainbow: RainbowHighlighter;
 let output: vscode.OutputChannel;
@@ -28,7 +29,10 @@ export function activate(context: vscode.ExtensionContext): void {
   registerCsvEditor(context);
 
   const refreshStatus = (editor?: vscode.TextEditor) => {
-    const doc = editor?.document ?? vscode.window.activeTextEditor?.document;
+    const doc =
+      editor?.document ??
+      vscode.window.activeTextEditor?.document ??
+      activeTableDocument('csv');
     if (
       doc &&
       (doc.languageId === 'csv' ||
@@ -67,13 +71,13 @@ export function activate(context: vscode.ExtensionContext): void {
 
   context.subscriptions.push(
     vscode.commands.registerCommand('tablebase.inspectCsv', async () => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) {
-        vscode.window.showWarningMessage('tablebase: no active editor');
+      const doc = activeTableDocument('csv');
+      if (!doc) {
+        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
         return;
       }
-      const shape = inspectDocument(editor.document);
-      const text = formatShape(shape, editor.document.fileName);
+      const shape = inspectDocument(doc);
+      const text = formatShape(shape, doc.fileName);
       output.clear();
       output.appendLine(text);
       output.show(true);
@@ -83,13 +87,13 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.statsCsv', async () => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) {
-        vscode.window.showWarningMessage('tablebase: no active editor');
+      const doc = activeTableDocument('csv');
+      if (!doc) {
+        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
         return;
       }
-      const file = editor.document.fileName;
-      await editor.document.save();
+      const file = doc.fileName;
+      await doc.save();
       const { code } = await runTablebase(['csv', 'stats', file], output);
       if (code === 0) {
         output.show(true);
@@ -110,12 +114,12 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.csvToSqlite', async () => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor) {
-        vscode.window.showWarningMessage('tablebase: no active editor');
+      const doc = activeTableDocument('csv');
+      if (!doc) {
+        vscode.window.showWarningMessage('tablebase: no active CSV/TSV file');
         return;
       }
-      await editor.document.save();
+      await doc.save();
       const db = await vscode.window.showSaveDialog({
         title: 'Import CSV into SQLite — choose database',
         filters: { SQLite: ['db', 'sqlite', 'sqlite3'] },
@@ -124,12 +128,12 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       const { code } = await runTablebase(
-        ['csv', 'to-sqlite', editor.document.fileName, db.fsPath],
+        ['csv', 'to-sqlite', doc.fileName, db.fsPath],
         output
       );
       if (code === 0) {
         vscode.window.showInformationMessage(
-          `tablebase: imported ${editor.document.fileName} → ${db.fsPath}`
+          `tablebase: imported ${doc.fileName} → ${db.fsPath}`
         );
       } else {
         vscode.window.showErrorMessage('tablebase: import failed — see output');
@@ -137,7 +141,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.sqliteTables', async () => {
-      const db = await pickDatabase('List SQLite tables');
+      const db =
+        activeTableUri('sqlite') ??
+        (await pickDatabase('List SQLite tables'));
       if (!db) {
         return;
       }
@@ -151,7 +157,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.sqliteQuery', async () => {
-      const db = await pickDatabase('Query SQLite database');
+      const db =
+        activeTableUri('sqlite') ??
+        (await pickDatabase('Query SQLite database'));
       if (!db) {
         return;
       }
@@ -175,7 +183,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.sqliteExportCsv', async () => {
-      const db = await pickDatabase('Export SQLite table');
+      const db =
+        activeTableUri('sqlite') ??
+        (await pickDatabase('Export SQLite table'));
       if (!db) {
         return;
       }
@@ -207,11 +217,9 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
 
     vscode.commands.registerCommand('tablebase.sqliteDbml', async () => {
-      const editor = vscode.window.activeTextEditor;
       const db =
-        editor && /\.(sqlite|sqlite3|db|db3|sdb)$/i.test(editor.document.fileName)
-          ? vscode.Uri.file(editor.document.fileName)
-          : await pickDatabase('Generate DBML from SQLite');
+        activeTableUri('sqlite') ??
+        (await pickDatabase('Generate DBML from SQLite'));
       if (!db) {
         return;
       }

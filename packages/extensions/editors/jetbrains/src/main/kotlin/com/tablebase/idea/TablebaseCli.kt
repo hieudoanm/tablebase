@@ -65,6 +65,7 @@ object TablebaseCli {
     fun isSqliteFile(path: String): Boolean {
         val lower = path.lowercase()
         return lower.endsWith(".db") || lower.endsWith(".sqlite") ||
-            lower.endsWith(".sqlite3") || lower.endsWith(".db3")
+            lower.endsWith(".sqlite3") || lower.endsWith(".db3") ||
+            lower.endsWith(".sdb")
     }
 }

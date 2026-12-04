@@ -63,6 +63,10 @@ export class RainbowHighlighter {
     if (!editor) {
       return;
     }
+    if (!this.isTableDocument(document)) {
+      this.clear(editor);
+      return;
+    }
     if (this.isEnabled(document)) {
       this.apply(editor);
     } else {

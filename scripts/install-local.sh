@@ -14,7 +14,9 @@ echo "ensure $HOME/.local/bin is on your PATH"
 if command -v code >/dev/null 2>&1; then
   echo "building VS Code extension…"
   (cd packages/extensions/editors/vscode && pnpm install --frozen-lockfile && pnpm package)
-  code --install-extension packages/extensions/editors/vscode/build/extension-vscode-tablebase.vsix --force
+  # Remove any previously installed copy, then install the fresh vsix.
+  code --uninstall-extension hieudoanm.tablebase-vscode >/dev/null 2>&1 || true
+  code --install-extension packages/extensions/editors/vscode/build/extension-vscode-tablebase.vsix
   echo "installed tablebase-vscode extension"
 else
   echo "note: 'code' not found — skipping VS Code extension install"

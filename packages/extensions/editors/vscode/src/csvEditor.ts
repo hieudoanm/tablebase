@@ -32,6 +32,14 @@ export function registerCsvEditor(
   return registration;
 }
 
+let activePanel: vscode.WebviewPanel | undefined;
+let activeDoc: vscode.TextDocument | undefined;
+
+/** The CSV/TSV document backing the currently focused custom editor, if any. */
+export function activeCsvDocument(): vscode.TextDocument | undefined {
+  return activePanel?.active ? activeDoc : undefined;
+}
+
 class CsvEditorProvider implements vscode.CustomTextEditorProvider {
   /** document uri → true while we apply our own edit (ignore the echo). */
   private readonly ownEdits = new Set<string>();
@@ -42,6 +50,20 @@ class CsvEditorProvider implements vscode.CustomTextEditorProvider {
     document: vscode.TextDocument,
     webviewPanel: vscode.WebviewPanel
   ): void {
+    activePanel = webviewPanel;
+    activeDoc = document;
+    webviewPanel.onDidDispose(() => {
+      if (activePanel === webviewPanel) {
+        activePanel = undefined;
+        activeDoc = undefined;
+      }
+    });
+    webviewPanel.onDidChangeViewState((e) => {
+      if (e.webviewPanel.active) {
+        activePanel = webviewPanel;
+        activeDoc = document;
+      }
+    });
     webviewPanel.webview.options = { enableScripts: true };
     webviewPanel.webview.html = this.html();
     webviewPanel.webview.onDidReceiveMessage((msg: WebviewMessage) =>
