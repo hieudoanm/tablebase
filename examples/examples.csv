@@ -1,0 +1,31 @@
+order_id,customer,region,product,category,units,unit_price,total,order_date,status,notes
+1001,Ada Lovelace,EU,Mechanical Keyboard,Hardware,2,89.99,179.98,2024-01-15,shipped,"gift wrap requested"
+1002,Grace Hopper,NA,Wireless Mouse,Hardware,5,24.50,122.50,2024-01-16,shipped,
+1003,Alan Turing,EU,USB-C Hub,Accessories,1,39.99,39.99,2024-01-17,delivered,"express shipping"
+1004,Katherine Johnson,NA,Ergonomic Chair,Furniture,1,349.00,349.00,2024-01-18,cancelled,"out of stock"
+1005,Dennis Ritchie,APAC,Mechanical Keyboard,Hardware,3,89.99,269.97,2024-01-19,shipped,
+1006,Barbara Liskov,EU,Laptop Stand,Accessories,4,29.99,119.96,2024-01-20,delivered,
+1007,Donald Knuth,NA,USB-C Hub,Accessories,2,39.99,79.98,2024-01-22,shipped,"bulk order"
+1008,Radia Perlman,APAC,Wireless Mouse,Hardware,6,24.50,147.00,2024-01-23,shipped,
+1009,Ken Thompson,EU,Ergonomic Chair,Furniture,2,349.00,698.00,2024-01-24,delivered,
+1010,Margaret Hamilton,NA,Laptop Stand,Accessories,1,29.99,29.99,2024-01-25,shipped,
+1011,Linus Torvalds,APAC,Mechanical Keyboard,Hardware,1,89.99,89.99,2024-01-26,pending,"awaiting payment"
+1012,Frances Allen,EU,USB-C Hub,Accessories,3,39.99,119.97,2024-01-27,shipped,
+1013,Brian Kernighan,NA,Wireless Mouse,Hardware,2,24.50,49.00,2024-01-28,delivered,
+1014,Ada Lovelace,EU,Ergonomic Chair,Furniture,1,349.00,349.00,2024-01-29,shipped,"repeat customer"
+1015,Grace Hopper,NA,Laptop Stand,Accessories,5,29.99,149.95,2024-01-30,delivered,
+1016,Alan Turing,EU,Mechanical Keyboard,Hardware,2,89.99,179.98,2024-02-01,shipped,
+1017,Katherine Johnson,NA,USB-C Hub,Accessories,4,39.99,159.96,2024-02-02,delivered,
+1018,Dennis Ritchie,APAC,Wireless Mouse,Hardware,3,24.50,73.50,2024-02-03,cancelled,"damaged in transit"
+1019,Barbara Liskov,EU,Laptop Stand,Accessories,2,29.99,59.98,2024-02-04,shipped,
+1020,Donald Knuth,NA,Ergonomic Chair,Furniture,1,349.00,349.00,2024-02-05,delivered,
+1021,Radia Perlman,APAC,Mechanical Keyboard,Hardware,2,89.99,179.98,2024-02-06,shipped,
+1022,Ken Thompson,EU,USB-C Hub,Accessories,1,39.99,39.99,2024-02-07,delivered,
+1023,Margaret Hamilton,NA,Wireless Mouse,Hardware,4,24.50,98.00,2024-02-08,shipped,
+1024,Linus Torvalds,APAC,Laptop Stand,Accessories,3,29.99,89.97,2024-02-09,delivered,
+1025,Frances Allen,EU,Ergonomic Chair,Furniture,1,349.00,349.00,2024-02-10,shipped,
+1026,Brian Kernighan,NA,Mechanical Keyboard,Hardware,1,89.99,89.99,2024-02-11,pending,"awaiting payment"
+1027,Ada Lovelace,EU,USB-C Hub,Accessories,2,39.99,79.98,2024-02-12,shipped,
+1028,Grace Hopper,NA,Ergonomic Chair,Furniture,2,349.00,698.00,2024-02-13,delivered,
+1029,Alan Turing,EU,Wireless Mouse,Hardware,5,24.50,122.50,2024-02-14,shipped,
+1030,Katherine Johnson,NA,Laptop Stand,Accessories,2,29.99,59.98,2024-02-15,delivered,

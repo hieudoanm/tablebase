@@ -32,14 +32,10 @@ export class RainbowHighlighter {
 
   toggle(document: vscode.TextDocument): boolean {
     const key = document.uri.toString();
-    let s = this.docs.get(key);
-    if (!s) {
-      s = { enabled: true };
-      this.docs.set(key, s);
-    }
-    s.enabled = !this.isEnabled(document);
+    const enabled = !this.isEnabled(document);
+    this.docs.set(key, { enabled });
     this.refresh(document);
-    return s.enabled;
+    return enabled;
   }
 
   /** Recompute decorations for an editor (debounced on text changes). */
@@ -49,9 +45,10 @@ export class RainbowHighlighter {
       return;
     }
     const key = doc.uri.toString();
-    const s = this.docs.get(key);
+    let s = this.docs.get(key);
     if (!s) {
-      return;
+      s = { enabled: this.isEnabled(doc) };
+      this.docs.set(key, s);
     }
     if (s.timeout) {
       clearTimeout(s.timeout);
@@ -66,8 +63,7 @@ export class RainbowHighlighter {
     if (!editor) {
       return;
     }
-    const state = this.docs.get(document.uri.toString());
-    if (state?.enabled) {
+    if (this.isEnabled(document)) {
       this.apply(editor);
     } else {
       this.clear(editor);
