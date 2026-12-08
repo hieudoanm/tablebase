@@ -15,9 +15,11 @@ Or download a binary directly from the
 | Asset | Platform |
 | --- | --- |
 | `cli-tablebase-x86_64-unknown-linux-gnu` | Linux x86_64 |
+| `cli-tablebase-aarch64-unknown-linux-gnu` | Linux ARM64 |
 | `cli-tablebase-aarch64-apple-darwin` | macOS Apple Silicon |
 | `cli-tablebase-x86_64-apple-darwin` | macOS Intel |
 | `cli-tablebase-x86_64-pc-windows-msvc.exe` | Windows x86_64 |
+| `cli-tablebase-aarch64-pc-windows-msvc.exe` | Windows ARM64 |
 
 ## Build from source
 
