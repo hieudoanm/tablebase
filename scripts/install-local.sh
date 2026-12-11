@@ -13,6 +13,7 @@ echo "ensure $HOME/.local/bin is on your PATH"
 
 if command -v code >/dev/null 2>&1; then
   echo "building VS Code extension…"
+  rm -rf packages/extensions/editors/vscode/dist packages/extensions/editors/vscode/build
   (cd packages/extensions/editors/vscode && pnpm install --frozen-lockfile && pnpm package)
   # Remove any previously installed copy, then install the fresh vsix.
   code --uninstall-extension hieudoanm.tablebase-vscode >/dev/null 2>&1 || true
